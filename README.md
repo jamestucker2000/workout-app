@@ -15,10 +15,10 @@ npm run dev
 
 ## Publish with GitHub Pages
 
-1. In the repository, open **Settings > Pages** and set **Source** to **GitHub Actions**.
-2. Push to `main`. The site publishes itself at `https://<username>.github.io/<repository>/`.
+1. Push to `main`. The workflow builds the site onto the `gh-pages` branch.
+2. Once only: open **Settings > Pages**, set **Source** to **Deploy from a branch**, choose **gh-pages** and **/ (root)**, then press **Save**.
 
-If the first run failed because Pages was off, open **Actions**, choose the run and press **Re-run all jobs**.
+The site appears at `https://<username>.github.io/<repository>/` and updates after every push.
 
 ## Publish with Vercel instead
 
