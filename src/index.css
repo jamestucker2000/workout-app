@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px); }
+html { background: #12151b; -webkit-text-size-adjust: 100%; }
+body {
+  @apply bg-ink text-cream font-sans text-[17px] leading-snug antialiased;
+  margin: 0; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none;
+}
+button, a, select, input, label { touch-action: manipulation; }
+button { -webkit-user-select: none; user-select: none; }
+input, select { font-size: 18px; }
+:focus-visible { outline: 3px solid #edc77f; outline-offset: 2px; }
+
+@layer components {
+  /* Older iOS has no dvh, and its 100vh hides behind the toolbar */
+  .full { min-height: 100vh; min-height: -webkit-fill-available; }
+  @supports (height: 100dvh) { .full { min-height: 100dvh; } }
+  .pane { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .btn { @apply flex min-h-[56px] w-full items-center justify-center rounded-2xl px-5 text-center text-lg font-bold transition-transform active:scale-[0.98]; }
+  .btn-go { @apply btn bg-coral text-ink; }
+  .btn-soft { @apply btn bg-raised text-cream; }
+  .btn-line { @apply btn border-2 border-line text-cream; }
+  .card { @apply rounded-3xl bg-panel p-5; }
+  .field { @apply min-h-[52px] w-full rounded-2xl border-2 border-line bg-ink px-4 text-cream; }
+  h1 { @apply text-[34px] font-extrabold leading-[1.05]; }
+  h2 { @apply text-2xl font-extrabold leading-tight; }
+  h3 { @apply text-lg font-bold leading-tight; }
+}
+@keyframes flash { 0% { opacity: .55 } 100% { opacity: 0 } }
+.flash { animation: flash 700ms ease-out forwards; }
+@keyframes pop { 0% { transform: scale(.7); opacity: 0 } 70% { transform: scale(1.06) } 100% { transform: scale(1); opacity: 1 } }
+.pop { animation: pop 500ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none } .flash { animation-duration: 1ms } }
