@@ -4,7 +4,7 @@ import { Bar, Sheet, niceDay } from '../components/ui'
 import { EX } from '../data/exercises'
 import { NIGHTS, type NightId } from '../data/weeklyPlan'
 import { addDays, daysBetween } from '../engine/dates'
-import { buildSession, nightFor } from '../engine/sessionBuilder'
+import { buildSession, isFirstWeek, nightFor } from '../engine/sessionBuilder'
 import { isStale } from '../engine/session'
 import { monthStats, streak } from '../engine/stats'
 import type { AppData, SessionPlan, Step } from '../engine/types'
@@ -107,6 +107,7 @@ export function Tonight({ data, day, onStart, onOpen, onBackup, onResume, onInst
       )}
 
       {plan.deload && !done && <p className="rounded-2xl bg-panel p-4"><b>Lighter week.</b> Fewer sets, so your muscles and joints catch up. Level-ups resume next week.</p>}
+      {isFirstWeek(data, day) && !plan.deload && n.kind === 'strength' && !done && <p className="rounded-2xl bg-panel p-4"><b>First week.</b> Fewer sets while your body gets used to it, so you wake up less sore.</p>}
       {plan.eased && !done && <p className="rounded-2xl bg-panel p-4"><b>Welcome back.</b> Targets are 20% lower for a week.</p>}
 
       <section className="card">

@@ -91,6 +91,7 @@ export function Summary({ data, active, onSave }: { data: AppData; active: Activ
         {strength && log.sets.length > 0 && (
           <section className="card">
             <h3 className="mb-3">Reps left in the tank on most sets?</h3>
+            <p className="-mt-2 mb-3 text-base text-dim">Aim for 2. If you had none left, your targets stay the same next time.</p>
             <Choice label="Effort" value={effort} onChange={setEffort} options={[{ id: 'max', label: 'None' }, { id: 'good', label: '1 or 2' }, { id: 'easy', label: '3 or more' }]} />
           </section>
         )}

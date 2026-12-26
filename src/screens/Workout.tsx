@@ -152,6 +152,7 @@ function SetView({ step, active, now, onDone, onSkip, onPain, sound, paused, onF
         {slot.isFallback && <p className="mt-1 font-bold text-butter">Easier version for the rest of tonight.</p>}
         <p className="mt-1.5 text-dim">{tempoText(slot.ex, slot.tempoStep)}</p>
         {hold && <HoldTimer seconds={slot.target} perSide={!!e.perSide} at={stepElapsed(active, now)} sound={sound} paused={paused} onFlash={onFlash} />}
+        <p className="mt-2 font-bold text-mint">{hold ? 'Stop when your form starts to slip.' : 'Stop with 2 good reps left. Never grind.'}</p>
         <Cues id={slot.ex} />
         {e.safety && <p className="mt-3 rounded-2xl bg-panel p-4 text-base"><b className="text-butter">Safety. </b>{e.safety}</p>}
         <p className="mt-3 pb-2 text-base text-dim">{e.setup}</p>
@@ -210,7 +211,7 @@ function RestView({ active, step, left, total, next, onSkip, onMore, onEdit, pau
             </svg>
             <span className="num absolute inset-0 flex items-center justify-center text-6xl font-extrabold" role="timer" aria-label="Rest left">{Math.max(0, Math.ceil(left))}</span>
           </div>
-          <div><h1>{step.long ? 'Rest' : 'Switch'}</h1><p className="mt-1 text-dim">{step.long ? 'Breathe slowly through your nose.' : 'Straight into the next move.'}</p></div>
+          <div><h1>{step.long ? 'Rest' : 'Get in position'}</h1><p className="mt-1 text-dim">{step.long ? 'Breathe slowly through your nose.' : 'Take your time. Add 15 seconds if you need it.'}</p></div>
         </div>
         {log && step.long && (
           <div className="card mb-3 !p-4">
@@ -230,8 +231,8 @@ function RestView({ active, step, left, total, next, onSkip, onMore, onEdit, pau
       </main>
       <Foot>
         <div className="flex gap-3">
-          {step.long && <button type="button" className="btn-soft" onClick={onMore}>+15s</button>}
-          <button type="button" className="btn-go" onClick={onSkip}>{step.long ? 'Skip rest' : 'Go now'}</button>
+          <button type="button" className="btn-soft" onClick={onMore}>+15s</button>
+          <button type="button" className="btn-go" onClick={onSkip}>{step.long ? 'Skip rest' : 'I\'m ready'}</button>
         </div>
       </Foot>
     </>

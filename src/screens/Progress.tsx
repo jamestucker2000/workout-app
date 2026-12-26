@@ -97,7 +97,7 @@ function Moves({ data, onOpen }: { data: AppData; onOpen: (ex: string, step?: 0 
   const s = data.settings
   const hidden: LadderId[] = [s.table ? 'rowFloor' : 'rowTable', s.backpack ? 'biceps' : 'bicepsPack']
   // Abs and arms first: they are the priority
-  const order: LadderId[] = ['biceps', 'bicepsPack', 'frontCore', 'sideCore', 'legRaise', 'push', 'rowTable', 'rowFloor', 'shoulders', 'triceps', 'rearDelt', 'quads', 'hams', 'revNordic', 'thrust', 'calves']
+  const order: LadderId[] = ['biceps', 'bicepsPack', 'frontCore', 'sideCore', 'legRaise', 'push', 'rowTable', 'rowFloor', 'shoulders', 'triceps', 'rearDelt', 'quads', 'hams', 'thrust']
   return (
     <section>
       <p className="mb-2 text-dim">Each block is a harder move. Filled blocks are the ones you have reached.</p>

@@ -6,7 +6,7 @@ import type { ActiveSession } from '../src/engine/types'
 import { freshData } from '../src/storage/store'
 
 const MON = '2026-12-28', T0 = 1_800_000_000_000
-const start = (night: Parameters<typeof buildSession>[2] = 'upperA') => begin(buildSession(freshData(MON), MON, night), T0)
+const start = (night: Parameters<typeof buildSession>[2] = 'upperA') => begin(buildSession(freshData('2026-12-21'), MON, night), T0)
 const toSet = (a: ActiveSession, now = T0) => { while (!isOver(a) && a.plan.steps[a.idx].kind !== 'set') a = advance(a, now); return a }
 /** Plays a whole session. `slow` stretches every set. */
 function play(slow: number) {
@@ -28,7 +28,7 @@ describe('live session', () => {
     expect(progressOf(a)).toBe(1)
   })
   it('drops later rounds when running late, and still cools down', () => {
-    const { a, now } = play(2)
+    const { a, now } = play(3)
     expect(a.trimmed).toBeGreaterThan(0)
     expect(elapsed(a, now)).toBeLessThan(SESSION_SECONDS + 150)
     expect(a.plan.steps[a.plan.steps.length - 1]).toMatchObject({ kind: 'move', phase: 'cooldown' })

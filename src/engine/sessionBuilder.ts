@@ -2,15 +2,19 @@ import { EX } from '../data/exercises'
 import { LADDER, rangeFor } from '../data/ladders'
 import type { LadderId } from '../data/types'
 import { NIGHTS, type NightId, type SlotKey } from '../data/weeklyPlan'
-import { weekday } from './dates'
+import { daysBetween, weekday } from './dates'
 import { currentEx, isDeload, isEased, maxTier, tempoFor } from './progression'
 import type { AppData, PlannedSlot, SessionPlan, Settings, Step } from './types'
 
-export const SESSION_SECONDS = 30 * 60
-export const SWITCH_SECONDS = 10
-const WARMUP_SECONDS = 50
-const COOLDOWN_SECONDS = 40
-const RECOVERY_SECONDS = 140
+export const SESSION_SECONDS = 15 * 60
+/** Time to change position between two moves. Never shortened to save time. */
+export const SWITCH_SECONDS = 20
+const SETTLE_SECONDS = 10
+const WARMUP_SECONDS = 40
+const COOLDOWN_SECONDS = 45
+const RECOVERY_SECONDS = 90
+/** The first week stays short, because new moves cause the most soreness. */
+export const isFirstWeek = (d: AppData, day: string) => daysBetween(d.startDay, day) < 7
 
 export const nightFor = (d: AppData, day: string): NightId => d.settings.order[weekday(day)]
 
@@ -44,6 +48,10 @@ export function stepSeconds(s: Step): number {
 }
 export const totalSeconds = (steps: Step[]) => steps.reduce((n, s) => n + stepSeconds(s), 0)
 
+/** A short break that belongs to no superset. */
+const gap = (seconds: number): Step => ({ kind: 'rest', seconds, long: false, block: -1, round: 0 })
+const withGaps = (moves: Step[]) => moves.flatMap((m, i) => (i ? [gap(SETTLE_SECONDS), m] : [m]))
+
 export function buildSession(d: AppData, day: string, nightId: NightId = nightFor(d, day)): SessionPlan {
   const night = NIGHTS[nightId]
   const deload = isDeload(d, day)
@@ -51,15 +59,14 @@ export function buildSession(d: AppData, day: string, nightId: NightId = nightFo
   const move = (phase: 'warmup' | 'cooldown', seconds: number) => (ex: string): Step => ({ kind: 'move', phase, ex, seconds })
 
   if (night.kind === 'recovery') {
-    const steps = night.warmup.map(move('cooldown', RECOVERY_SECONDS))
+    const steps = withGaps(night.warmup.map(move('cooldown', RECOVERY_SECONDS)))
     return { day, night: nightId, steps, estSeconds: totalSeconds(steps), deload: false, eased: false }
   }
 
-  const rounds = night.blocks.map((b) => (deload ? Math.max(1, Math.round(b.rounds * 0.6)) : b.rounds))
-  let rest = night.rest
+  const rounds = night.blocks.map((b) => (deload ? Math.max(1, Math.round(b.rounds * 0.6)) : isFirstWeek(d, day) ? Math.min(2, b.rounds) : b.rounds))
 
   const assemble = (): Step[] => {
-    const steps: Step[] = night.warmup.map(move('warmup', WARMUP_SECONDS))
+    const steps: Step[] = [...withGaps(night.warmup.map(move('warmup', WARMUP_SECONDS))), gap(SWITCH_SECONDS)]
     night.blocks.forEach((b, block) => {
       const a = planSlot(d, b.a, eased)
       const c = planSlot(d, b.b, eased)
@@ -69,19 +76,15 @@ export function buildSession(d: AppData, day: string, nightId: NightId = nightFo
         steps.push({ kind: 'rest', ...at, seconds: SWITCH_SECONDS, long: false })
         steps.push({ kind: 'set', ...at, rounds: rounds[block], slot: c })
         const last = rounds.slice(block + 1).every((r) => r === 0) && round === rounds[block]
-        steps.push({ kind: 'rest', ...at, seconds: last ? 20 : rest, long: true })
+        steps.push({ kind: 'rest', ...at, seconds: last ? 20 : night.rest, long: true })
       }
     })
-    return steps.concat(night.cooldown.map(move('cooldown', COOLDOWN_SECONDS)))
+    return steps.concat(withGaps(night.cooldown.map(move('cooldown', COOLDOWN_SECONDS))))
   }
 
   let steps = assemble()
-  // Fit 30 minutes: shorten rest to 60s first, then drop rounds from the last superset backwards.
-  if (totalSeconds(steps) > SESSION_SECONDS && rest > 60) {
-    rest = Math.max(60, rest - Math.ceil((totalSeconds(steps) - SESSION_SECONDS) / Math.max(1, rounds.reduce((x, y) => x + y, 0) - 1)))
-    steps = assemble()
-  }
-  for (const [block, floor] of [[2, 1], [0, 2], [1, 1], [2, 0], [0, 1]]) {
+  // Fit 15 minutes by dropping rounds, never by cutting breaks
+  for (const [block, floor] of [[0, 2], [1, 1], [0, 1]]) {
     while (totalSeconds(steps) > SESSION_SECONDS && rounds[block] > floor) {
       rounds[block]--
       steps = assemble()

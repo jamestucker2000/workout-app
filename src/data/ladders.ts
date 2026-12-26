@@ -26,7 +26,7 @@ export const LADDER = Object.fromEntries(LADDERS.map((l) => [l.id, l])) as Recor
 /** [min, max] target for one set. Holds are in seconds. Two-sided moves count reps per side. */
 export function rangeFor(ladderId: LadderId, exId: string): [number, number] {
   const { mode, perSide } = EX[exId]
-  // Two-sided moves take twice as long, so they top out sooner. This keeps full sets inside 30 minutes.
+  // Two-sided moves take twice as long, so they top out sooner. This keeps full sets inside the session.
   if (mode === 'hold') return perSide ? [20, 35] : [20, 45]
   if (LADDER[ladderId].kind === 'main') return perSide ? [6, 10] : [6, 12]
   return perSide ? [8, 12] : [8, 15]

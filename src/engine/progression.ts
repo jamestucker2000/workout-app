@@ -97,7 +97,8 @@ export function progressLadder(
   next.topStreak = 0
 
   if (lowest >= st.target) {
-    const bump = (hold ? 3 : 1) * (o.effort === 'easy' ? 2 : 1)
+    // Nothing left in the tank: repeat the target instead of raising it
+    const bump = (hold ? 3 : 1) * (o.effort === 'easy' ? 2 : o.effort === 'max' ? 0 : 1)
     next.target = clamp(Math.max(st.target, lowest) + bump, min, max)
     next.stall = 0
     return { next }

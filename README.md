@@ -1,6 +1,6 @@
 # 10 PM Workout
 
-A phone web app that runs a 30-minute bodyweight workout every evening. It shows an animated demo of every move, counts rests and tempo, and moves you to harder versions as your logged reps improve.
+A phone web app that runs a 15-minute bodyweight workout every evening. It shows an animated demo of every move, counts rests and tempo, and moves you to harder versions as your logged reps improve.
 
 It has no accounts, server or tracking. Workouts and measurements are saved in the phone's own browser storage and leave it only when you export a backup.
 

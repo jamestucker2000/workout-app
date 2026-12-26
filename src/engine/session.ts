@@ -26,7 +26,7 @@ export function advance(a: ActiveSession, now: number): ActiveSession {
   let next: ActiveSession = { ...a, idx: a.idx + 1, stepStartedAt: now, extraRest: 0 }
   const s = next.plan.steps[next.idx]
   const before = a.plan.steps[a.idx]
-  // At the start of each round, drop later rounds that no longer fit in 30 minutes
+  // At the start of each round, drop later rounds that no longer fit in 15 minutes
   if (s?.kind === 'set' && !(before.kind === 'rest' && !before.long)) {
     const t = trimToFit(next.plan.steps, next.idx, SESSION_SECONDS - elapsed(next, now))
     if (t.removed) next = { ...next, plan: { ...next.plan, steps: t.steps }, trimmed: next.trimmed + t.removed }

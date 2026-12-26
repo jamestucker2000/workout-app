@@ -57,7 +57,7 @@ export function Onboarding({ data, day, update }: { data: AppData; day: string; 
       )}
       {stage === 'setup' && (
         <>
-          <h1 className="text-[42px]">30 minutes a night, no gym</h1>
+          <h1 className="text-[42px]">15 minutes a night, no gym</h1>
           <ExerciseFigure id="pushup" className="my-4 h-52" />
           <div className="space-y-5">
             <div><h3 className="mb-1">Do you have a heavy table to pull on?</h3><p className="mb-2 text-base text-dim">It must not tip or slide. No glass, folding legs or wheels.</p>
